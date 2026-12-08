@@ -25,11 +25,8 @@ from cmk.agent_based.v2 import (
 # ============================================================================
 
 def to_float(value: str) -> float:
-    """Convert string to float, return 0.0 on error"""
-    try:
-        return float(value) if value else 0.0
-    except (ValueError, TypeError):
-        return 0.0
+    """Convert string to float; raises ValueError if it is not a number"""
+    return float(value)
 
 
 def decivolts_to_volts(value: str) -> float:
@@ -63,11 +60,8 @@ def to_string(value: str) -> str:
 
 
 def to_int(value: str) -> int:
-    """Convert string to int, return 0 on error"""
-    try:
-        return int(float(value)) if value else 0
-    except (ValueError, TypeError):
-        return 0
+    """Convert string to int; raises ValueError if it is not a number"""
+    return int(float(value))
 
 
 # ============================================================================
@@ -170,8 +164,9 @@ OID_DEFINITIONS: list[OIDDefinition] = [
     OIDDefinition(
         "output_source_std", "2.1.33.1.4.1.0",
         "Output Source (RFC1628)",
-        "output_source_std",
-        mapper=RFC1628_OUTPUT_SOURCE_MAP
+        "output_source",
+        mapper=RFC1628_OUTPUT_SOURCE_MAP,
+        fallback_for="output_source"
     ),
     OIDDefinition(
         "eco_mode_state", "4.1.476.1.42.3.9.20.1.20.1.2.1.5454",
@@ -459,6 +454,25 @@ OID_DEFINITIONS: list[OIDDefinition] = [
 # Parse Function
 # ============================================================================
 
+def _convert_value(oid_def: OIDDefinition, value: str) -> Any:
+    """
+    Convert a raw SNMP value with the converter or mapper of its OID.
+
+    Returns None if the value cannot be converted. The key is then left out of
+    the parsed section, so the checks report it as unavailable instead of
+    showing a made-up zero.
+    """
+    if oid_def.mapper:
+        return oid_def.mapper.get(value, "unknown")
+    if oid_def.converter:
+        try:
+            return oid_def.converter(value)
+        except (ValueError, TypeError):
+            return None
+    # No mapper or converter: keep the raw value to prevent silent data loss
+    return value
+
+
 def parse_vertiv_ups(string_table: list[list[str]]) -> dict[str, Any]:
     """
     Parse SNMP data using OID metadata table.
@@ -485,46 +499,26 @@ def parse_vertiv_ups(string_table: list[list[str]]) -> dict[str, Any]:
     parsed: dict[str, Any] = {}
 
     for oid_def in OID_DEFINITIONS:
-        value = raw_data.get(oid_def.key, "")
-
-        # Skip fallback OIDs - they'll be used if primary fails
+        # Fallback OIDs are only read as candidates of their primary OID
         if oid_def.fallback_for:
             continue
 
-        # If primary value is missing (empty string), check for fallback
-        # Note: Zero is a valid value and should not trigger fallback
-        # CRITICAL FIX: Use explicit empty string check, not "not value"
-        # because "0" is falsy in Python but is a valid SNMP value
-        if value == "":
-            # Look for a fallback OID
-            fallback_oid = next(
-                (d for d in OID_DEFINITIONS if d.fallback_for == oid_def.key),
-                None
-            )
-            if fallback_oid:
-                value = raw_data.get(fallback_oid.key, "")
-
-        # Apply conversion or mapping if value exists
-        if value:
-            if oid_def.mapper:
-                parsed[oid_def.output_key] = oid_def.mapper.get(value, "unknown")
-            elif oid_def.converter:
-                try:
-                    parsed[oid_def.output_key] = oid_def.converter(value)
-                except (ValueError, TypeError):
-                    # Use appropriate default based on converter type
-                    if oid_def.converter in [to_float, decivolts_to_volts,
-                                            centihertz_to_hertz, minutes_to_seconds,
-                                            decicelsius_to_celsius, deciunits_to_units]:
-                        parsed[oid_def.output_key] = 0.0
-                    elif oid_def.converter == to_int:
-                        parsed[oid_def.output_key] = 0
-                    else:
-                        parsed[oid_def.output_key] = ""
-            else:
-                # CRITICAL FIX: Store raw value if no mapper or converter specified
-                # This prevents silent data loss
-                parsed[oid_def.output_key] = value
+        # The primary OID first, then its RFC1628 fallbacks. Each candidate
+        # is converted with its OWN converter or mapper: Liebert and RFC1628
+        # OIDs use different units for the same quantity.
+        candidates = [oid_def] + [
+            d for d in OID_DEFINITIONS if d.fallback_for == oid_def.key
+        ]
+        for candidate in candidates:
+            value = raw_data.get(candidate.key, "")
+            # Explicit empty string check: "0" is a valid SNMP value and
+            # must not trigger the fallback
+            if value == "":
+                continue
+            converted = _convert_value(candidate, value)
+            if converted is not None:
+                parsed[oid_def.output_key] = converted
+                break
 
     return parsed
 
