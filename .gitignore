@@ -12,3 +12,4 @@ CLAUDE.md
 __pycache__
 *.mkp
 *.tar.gz
+.cmk-api/

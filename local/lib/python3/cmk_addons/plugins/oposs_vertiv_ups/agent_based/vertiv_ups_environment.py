@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 # Copyright (C) 2024 Manuel Oetiker <manuel@oetiker.ch>
 # License: GNU General Public License v2
 
@@ -8,7 +6,8 @@ Vertiv/Liebert UPS Environment Monitoring
 Monitors ambient temperature and environmental conditions
 """
 
-from typing import Any, Dict, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from cmk.agent_based.v2 import (
     CheckPlugin,
@@ -18,11 +17,10 @@ from cmk.agent_based.v2 import (
     Service,
     State,
     check_levels,
-    render,
 )
 
 
-def discover_vertiv_ups_environment(section: Dict[str, Any]) -> DiscoveryResult:
+def discover_vertiv_ups_environment(section: dict[str, Any]) -> DiscoveryResult:
     """
     Discover environment service if environmental data is available.
 
@@ -40,7 +38,7 @@ def discover_vertiv_ups_environment(section: Dict[str, Any]) -> DiscoveryResult:
 
 def check_vertiv_ups_environment(
     params: Mapping[str, Any],
-    section: Dict[str, Any],
+    section: dict[str, Any],
 ) -> CheckResult:
     """
     Check environmental conditions.

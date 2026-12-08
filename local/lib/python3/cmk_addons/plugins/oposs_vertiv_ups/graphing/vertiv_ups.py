@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 # Copyright (C) 2024 Manuel Oetiker <manuel@oetiker.ch>
 # License: GNU General Public License v2
 
@@ -9,16 +7,15 @@ Metrics, graphs, and perfometers for UPS monitoring
 """
 
 from cmk.graphing.v1 import Title
+from cmk.graphing.v1.graphs import Graph, MinimalRange
 from cmk.graphing.v1.metrics import (
     Color,
     DecimalNotation,
-    TimeNotation,
     Metric,
+    TimeNotation,
     Unit,
 )
-from cmk.graphing.v1.graphs import Graph, MinimalRange
-from cmk.graphing.v1.perfometers import Perfometer, FocusRange, Closed
-
+from cmk.graphing.v1.perfometers import Closed, FocusRange, Perfometer
 
 # ============================================================================
 # Unit Definitions
