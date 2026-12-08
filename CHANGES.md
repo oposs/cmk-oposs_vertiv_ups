@@ -10,9 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### New
 
 ### Changed
+
+### Fixed
+
+## 2.0.0 - 2026-12-08
+
+### Changed
+
 - All metrics, graphs and perfometers are renamed with the prefix `oposs_vertiv_ups_`, for example `output_load` becomes `oposs_vertiv_ups_output_load`. Checkmk 2.4 defines `output_load`, `output_power`, `input_voltage` and `battery_current` itself, and Checkmk 3.0 refuses to load a package that redefines them. Translations keep the existing graph history, but dashboards, reports and rules that name a metric need the new name.
 
 ### Fixed
+
 - On a UPS that only answers the standard UPS MIB (RFC1628), battery voltage, input and output frequency and output current showed ten times the real value, for example "Output frequency: 500.0 Hz", which set the Power service to CRIT.
 - A value the UPS sends that is not a number now shows as unavailable instead of 0. Battery charge and output load then turn the service UNKNOWN; before, a broken reading showed "Output load: 0%".
 - On a UPS that only answers the standard UPS MIB, the Power service now reports bypass operation. Before, it read only the Liebert output source.
