@@ -134,7 +134,7 @@ def check_vertiv_ups_battery(
 
     # Check battery temperature
     battery_temp = section.get("battery_temperature")
-    if battery_temp is not None and battery_temp > 0:
+    if battery_temp is not None:
         yield from check_levels(
             battery_temp,
             levels_upper=params.get("battery_temperature_upper"),
