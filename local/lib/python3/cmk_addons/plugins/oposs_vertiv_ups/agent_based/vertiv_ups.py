@@ -6,6 +6,8 @@ Vertiv/Liebert UPS Monitoring Plugin
 SNMP section with metadata-driven OID management
 """
 
+__version__ = "1.0.1"
+
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
