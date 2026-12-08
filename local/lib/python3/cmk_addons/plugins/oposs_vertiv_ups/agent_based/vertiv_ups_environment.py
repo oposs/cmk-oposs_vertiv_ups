@@ -63,7 +63,7 @@ def check_vertiv_ups_environment(
         yield from check_levels(
             ambient_temp,
             levels_upper=params.get("ambient_temperature_upper"),
-            metric_name="ambient_temperature",
+            metric_name="oposs_vertiv_ups_ambient_temperature",
             label="Inlet air temperature",
             render_func=lambda t: f"{t:.1f} °C",
         )

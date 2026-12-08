@@ -169,7 +169,7 @@ def check_vertiv_ups_power(
         yield from check_levels(
             output_load,
             levels_upper=params.get("output_load_upper"),
-            metric_name="output_load",
+            metric_name="oposs_vertiv_ups_output_load",
             label="Output load",
             render_func=render.percent,
             boundaries=(0, 100),
@@ -179,7 +179,7 @@ def check_vertiv_ups_power(
 
     # Output power (watts)
     yield from yield_informational_metric(
-        section, "output_power", "output_power",
+        section, "output_power", "oposs_vertiv_ups_output_power",
         "Output power", lambda w: f"{w:.0f} W"
     )
 
@@ -190,14 +190,14 @@ def check_vertiv_ups_power(
             output_voltage,
             levels_upper=params.get("output_voltage_upper"),
             levels_lower=params.get("output_voltage_lower"),
-            metric_name="output_voltage",
+            metric_name="oposs_vertiv_ups_output_voltage",
             label="Output voltage",
             render_func=lambda v: f"{v:.1f} V",
         )
 
     # Output current
     yield from yield_informational_metric(
-        section, "output_current", "output_current",
+        section, "output_current", "oposs_vertiv_ups_output_current",
         "Output current", lambda a: f"{a:.1f} A"
     )
 
@@ -208,41 +208,41 @@ def check_vertiv_ups_power(
             output_frequency,
             levels_upper=params.get("output_frequency_upper"),
             levels_lower=params.get("output_frequency_lower"),
-            metric_name="output_frequency",
+            metric_name="oposs_vertiv_ups_output_frequency",
             label="Output frequency",
             render_func=lambda f: f"{f:.1f} Hz",
         )
 
     # Input metrics
     yield from yield_informational_metric(
-        section, "input_voltage", "input_voltage",
+        section, "input_voltage", "oposs_vertiv_ups_input_voltage",
         "Input voltage", lambda v: f"{v:.1f} V"
     )
     yield from yield_informational_metric(
-        section, "input_voltage_max", "input_voltage_max",
+        section, "input_voltage_max", "oposs_vertiv_ups_input_voltage_max",
         "Input voltage max", lambda v: f"{v:.1f} V"
     )
     yield from yield_informational_metric(
-        section, "input_voltage_min", "input_voltage_min",
+        section, "input_voltage_min", "oposs_vertiv_ups_input_voltage_min",
         "Input voltage min", lambda v: f"{v:.1f} V"
     )
     yield from yield_informational_metric(
-        section, "input_current", "input_current",
+        section, "input_current", "oposs_vertiv_ups_input_current",
         "Input current", lambda a: f"{a:.1f} A"
     )
     yield from yield_informational_metric(
-        section, "input_frequency", "input_frequency",
+        section, "input_frequency", "oposs_vertiv_ups_input_frequency",
         "Input frequency", lambda f: f"{f:.1f} Hz"
     )
     yield from yield_informational_metric(
-        section, "input_power_factor", "input_power_factor",
+        section, "input_power_factor", "oposs_vertiv_ups_input_power_factor",
         "Input power factor", lambda pf: f"{pf:.2f}"
     )
 
     # Input blackout count (special handling - allow zero)
     blackout_count = section.get("input_blackout_count")
     if blackout_count is not None:
-        yield Metric("input_blackout_count", blackout_count)
+        yield Metric("oposs_vertiv_ups_input_blackout_count", blackout_count)
         if blackout_count > 0:
             yield Result(
                 state=State.OK,
@@ -251,15 +251,15 @@ def check_vertiv_ups_power(
 
     # Output power metrics
     yield from yield_informational_metric(
-        section, "output_apparent_power", "output_apparent_power",
+        section, "output_apparent_power", "oposs_vertiv_ups_output_apparent_power",
         "Output apparent power", lambda va: f"{va:.0f} VA"
     )
     yield from yield_informational_metric(
-        section, "output_power_factor", "output_power_factor",
+        section, "output_power_factor", "oposs_vertiv_ups_output_power_factor",
         "Output power factor", lambda pf: f"{pf:.2f}"
     )
     yield from yield_informational_metric(
-        section, "output_apparent_power_rating", "output_apparent_power_rating",
+        section, "output_apparent_power_rating", "oposs_vertiv_ups_output_apparent_power_rating",
         "Rated power", lambda va: f"{va:.0f} VA"
     )
 
