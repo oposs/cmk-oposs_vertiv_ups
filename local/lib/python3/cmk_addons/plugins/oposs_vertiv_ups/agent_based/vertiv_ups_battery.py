@@ -124,7 +124,7 @@ def check_vertiv_ups_battery(
         yield from check_levels(
             battery_charge,
             levels_lower=params.get("battery_charge_lower"),
-            metric_name="battery_charge",
+            metric_name="oposs_vertiv_ups_battery_charge",
             label="Battery charge",
             render_func=render.percent,
             boundaries=(0, 100),
@@ -134,11 +134,11 @@ def check_vertiv_ups_battery(
 
     # Check battery temperature
     battery_temp = section.get("battery_temperature")
-    if battery_temp is not None and battery_temp > 0:
+    if battery_temp is not None:
         yield from check_levels(
             battery_temp,
             levels_upper=params.get("battery_temperature_upper"),
-            metric_name="battery_temperature",
+            metric_name="oposs_vertiv_ups_battery_temperature",
             label="Battery temperature",
             render_func=lambda t: f"{t:.1f} °C",
         )
@@ -149,20 +149,20 @@ def check_vertiv_ups_battery(
         yield from check_levels(
             battery_runtime,
             levels_lower=params.get("battery_runtime_lower"),
-            metric_name="battery_runtime",
+            metric_name="oposs_vertiv_ups_battery_runtime",
             label="Estimated runtime",
             render_func=render.timespan,
         )
 
     # Battery voltage (informational)
     yield from yield_informational_metric(
-        section, "battery_voltage", "battery_voltage",
+        section, "battery_voltage", "oposs_vertiv_ups_battery_voltage",
         "Battery voltage", lambda v: f"{v:.1f} V"
     )
 
     # Battery current (informational)
     yield from yield_informational_metric(
-        section, "battery_current", "battery_current",
+        section, "battery_current", "oposs_vertiv_ups_battery_current",
         "Battery current", lambda a: f"{a:.1f} A"
     )
 

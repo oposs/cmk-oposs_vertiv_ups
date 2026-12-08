@@ -59,11 +59,11 @@ def check_vertiv_ups_environment(
 
     # Check ambient temperature
     ambient_temp = section.get("ambient_temperature")
-    if ambient_temp is not None and ambient_temp > 0:
+    if ambient_temp is not None:
         yield from check_levels(
             ambient_temp,
             levels_upper=params.get("ambient_temperature_upper"),
-            metric_name="ambient_temperature",
+            metric_name="oposs_vertiv_ups_ambient_temperature",
             label="Inlet air temperature",
             render_func=lambda t: f"{t:.1f} °C",
         )
