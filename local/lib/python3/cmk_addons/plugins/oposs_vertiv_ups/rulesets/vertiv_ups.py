@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 # Copyright (C) 2024 Manuel Oetiker <manuel@oetiker.ch>
 # License: GNU General Public License v2
 
@@ -8,24 +6,23 @@ Vertiv/Liebert UPS Rulesets
 Web UI configuration for threshold parameters
 """
 
-from cmk.rulesets.v1 import Title, Help
+from cmk.rulesets.v1 import Help, Title
 from cmk.rulesets.v1.form_specs import (
-    Dictionary,
-    DictElement,
-    SimpleLevels,
-    LevelDirection,
     DefaultValue,
+    DictElement,
+    Dictionary,
     Float,
-    TimeSpan,
+    LevelDirection,
+    SimpleLevels,
     TimeMagnitude,
+    TimeSpan,
     validators,
 )
 from cmk.rulesets.v1.rule_specs import (
     CheckParameters,
-    Topic,
     HostCondition,
+    Topic,
 )
-
 
 # ============================================================================
 # Battery Monitoring Ruleset
@@ -245,6 +242,6 @@ rule_spec_vertiv_ups_environment = CheckParameters(
 
 __all__ = [
     "rule_spec_vertiv_ups_battery",
-    "rule_spec_vertiv_ups_power",
     "rule_spec_vertiv_ups_environment",
+    "rule_spec_vertiv_ups_power",
 ]

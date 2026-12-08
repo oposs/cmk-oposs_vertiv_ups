@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 # Copyright (C) 2024 Manuel Oetiker <manuel@oetiker.ch>
 # License: GNU General Public License v2
 
@@ -8,17 +6,17 @@ Vertiv/Liebert UPS Monitoring Plugin
 SNMP section with metadata-driven OID management
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 from cmk.agent_based.v2 import (
     SimpleSNMPSection,
     SNMPTree,
     any_of,
-    exists,
     contains,
+    exists,
 )
-
 
 # ============================================================================
 # Unit Conversion Functions
@@ -140,14 +138,14 @@ class OIDDefinition:
     oid: str
     description: str
     output_key: str
-    converter: Optional[Callable[[str], Any]] = None
-    mapper: Optional[Dict[str, str]] = None
-    fallback_for: Optional[str] = None
+    converter: Callable[[str], Any] | None = None
+    mapper: dict[str, str] | None = None
+    fallback_for: str | None = None
 
 
 # Define all OIDs with metadata - ORDER MATTERS!
 # OIDs are fetched in this exact order
-OID_DEFINITIONS: List[OIDDefinition] = [
+OID_DEFINITIONS: list[OIDDefinition] = [
     # System Information
     OIDDefinition(
         "model", "2.1.33.1.1.2.0",
@@ -459,7 +457,7 @@ OID_DEFINITIONS: List[OIDDefinition] = [
 # Parse Function
 # ============================================================================
 
-def parse_vertiv_ups(string_table: List[List[str]]) -> Dict[str, Any]:
+def parse_vertiv_ups(string_table: list[list[str]]) -> dict[str, Any]:
     """
     Parse SNMP data using OID metadata table.
 
@@ -476,13 +474,13 @@ def parse_vertiv_ups(string_table: List[List[str]]) -> Dict[str, Any]:
         return {}
 
     # Map raw SNMP values to OID keys
-    raw_data: Dict[str, str] = {}
+    raw_data: dict[str, str] = {}
     for idx, value in enumerate(string_table[0]):
         if idx < len(OID_DEFINITIONS):
             raw_data[OID_DEFINITIONS[idx].key] = value
 
     # Process with metadata and handle fallbacks
-    parsed: Dict[str, Any] = {}
+    parsed: dict[str, Any] = {}
 
     for oid_def in OID_DEFINITIONS:
         value = raw_data.get(oid_def.key, "")

@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 # Copyright (C) 2024 Manuel Oetiker <manuel@oetiker.ch>
 # License: GNU General Public License v2
 
@@ -8,27 +6,27 @@ Vertiv/Liebert UPS Battery Monitoring
 Monitors battery charge, temperature, runtime, voltage, and alarms
 """
 
-from typing import Any, Callable, Dict, List, Mapping, Tuple
+from collections.abc import Callable, Mapping
+from typing import Any
 
 from cmk.agent_based.v2 import (
     CheckPlugin,
     CheckResult,
     DiscoveryResult,
+    Metric,
     Result,
     Service,
     State,
-    Metric,
     check_levels,
     render,
 )
-
 
 # ============================================================================
 # Helper Functions (DRY improvements)
 # ============================================================================
 
 def yield_informational_metric(
-    section: Dict[str, Any],
+    section: dict[str, Any],
     key: str,
     metric_name: str,
     label: str,
@@ -61,8 +59,8 @@ def yield_informational_metric(
 
 
 def check_alarms(
-    section: Dict[str, Any],
-    alarm_definitions: List[Tuple[str, State, str]]
+    section: dict[str, Any],
+    alarm_definitions: list[tuple[str, State, str]]
 ) -> CheckResult:
     """
     Check multiple alarms using declarative definitions.
@@ -81,7 +79,7 @@ def check_alarms(
             yield Result(state=alarm_state, summary=alarm_message)
 
 
-def discover_vertiv_ups_battery(section: Dict[str, Any]) -> DiscoveryResult:
+def discover_vertiv_ups_battery(section: dict[str, Any]) -> DiscoveryResult:
     """
     Discover battery service if battery data is available.
 
@@ -97,7 +95,7 @@ def discover_vertiv_ups_battery(section: Dict[str, Any]) -> DiscoveryResult:
 
 def check_vertiv_ups_battery(
     params: Mapping[str, Any],
-    section: Dict[str, Any],
+    section: dict[str, Any],
 ) -> CheckResult:
     """
     Check battery status and metrics.
