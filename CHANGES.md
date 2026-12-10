@@ -11,7 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Every release now reaches the plugin's page oposs-vertiv-ups on the Checkmk Exchange (exchange.checkmk.com) on its own; until now it was uploaded by hand and could lag behind GitHub. Checkmk reviews each upload before the Exchange shows it.
+
 ### Fixed
+
+- The screenshot at the top of README.md showed as a broken image, because its link pointed at a GitHub upload whose access had expired. The picture is now part of the repository.
 
 ## 2.0.0 - 2026-12-08
 
